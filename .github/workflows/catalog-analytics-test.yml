@@ -1,0 +1,29 @@
+name: Catalog analytics regression
+on:
+  pull_request:
+    paths:
+      - 'live/index.html'
+      - '.github/workflows/catalog-analytics-test.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s scripts -p 'test_*.py'
+      - run: |
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium webkit
+      - run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for app in ('dev','live'):
+              s=Path(app,'catalogs.js').read_text().strip()
+              assert s.startswith('window.CATALOGS=') and s.endswith(';')
+              Path('/tmp/'+app+'.json').write_text(s[len('window.CATALOGS='):-1])
+          PY
+          node scripts/test_candidate_browser.cjs /tmp/dev.json /tmp/live.json
