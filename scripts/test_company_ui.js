@@ -16,6 +16,27 @@
     check(!el('status') && !document.querySelector('.publishername'),'employee control or label');
     check(data.every(CatalogCompanies.current),'historical employee row');
   }
+  // Exercise registration order even before the first timestamp-bearing delivery.
+  const initial=matchingRows();
+  const samples=initial.slice(-2);
+  const saved=samples.map(({r})=>r.registeredAt);
+  try {
+    samples[0].r.registeredAt='2098-01-01T00:00:00Z';
+    samples[1].r.registeredAt='2099-01-01T00:00:00Z';
+    render();
+    const titles=()=>[...document.querySelectorAll('#results article h2')].map(h=>h.textContent);
+    const expected=matchingRows().sort(newestFirst).slice(0,60).map(({r})=>r.title);
+    check(JSON.stringify(titles())===JSON.stringify(expected),'initial newest order');
+    select(el('q'),samples[1].r.title);
+    check(JSON.stringify(titles())===JSON.stringify(matchingRows().slice(0,60).map(({r})=>r.title)),'filtered standard order');
+    el('clear').click();
+    check(JSON.stringify(titles())===JSON.stringify(expected),'reset newest order');
+    select(el('sort'),'standard');
+    check(JSON.stringify(titles())===JSON.stringify(matchingRows().slice(0,60).map(({r})=>r.title)),'explicit standard order');
+  } finally {
+    samples.forEach(({r},i)=>{if(saved[i]===undefined)delete r.registeredAt;else r.registeredAt=saved[i]});
+    el('clear').click();
+  }
   for(const [value] of list) {
     select(maker,value);
     check(maker.value===value && count()>0,'empty or reset selection');
