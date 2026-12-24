@@ -116,8 +116,10 @@ def build(old,pages,legacy,retired=None,companies=None,verified_titles=None, pre
             prior=previous[ident]
             out={k:prior[k] for k in ('id','title','maker','link')}
             if approval=='公開可':
-                out['title']=safe(title)
-                out['maker']=safe(maker)
+                # Existing approved display text may contain a literal ampersand.
+                # Keep all other public-text restrictions and reject changed unsafe text.
+                out['title']=safe_company(title) if title==prior['title'] else safe(title)
+                out['maker']=safe_company(maker) if maker==prior['maker'] else safe(maker)
             elif ident in verified_titles:
                 if title!=verified_titles[ident]: raise RuntimeError('Verified title changed; review required')
                 out['title']=safe(title)
