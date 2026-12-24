@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   rehearsal:
-    if: github.repository == 'po-tamura/catalog-search' && github.ref == 'refs/heads/catalog-auto-sync'
+    if: github.repository == 'po-tamura/catalog-search' && (github.ref == 'refs/heads/catalog-auto-sync' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/catalog-newest-v11'))
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
