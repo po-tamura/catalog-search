@@ -82,6 +82,7 @@ def build(old,pages,legacy,retired=None,companies=None,verified_titles=None, pre
     previous={key(r['id']):r for r in old}
     if len(previous)!=len(old) or len(legacy)!=615: raise RuntimeError('Invalid baseline')
     rows={}
+    created={}
     for page in pages:
         p=page_properties(page)
         ident=key(plain(p,'DriveファイルID','rich_text'))
@@ -90,6 +91,9 @@ def build(old,pages,legacy,retired=None,companies=None,verified_titles=None, pre
             continue
         if ident in rows: raise RuntimeError('Duplicate ID')
         rows[ident]=p
+        stamp=page.get('created_time','')
+        if isinstance(stamp,str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z',stamp):
+            created[ident]=stamp
     if not (set(previous)|legacy|set(retired)).issubset(rows): raise RuntimeError('Missing known rows; no write')
     new=[]
     for ident in list(previous)+sorted(set(rows)-set(previous)):
@@ -142,6 +146,10 @@ def build(old,pages,legacy,retired=None,companies=None,verified_titles=None, pre
             out.update(company_search(p,companies,out['maker'],os.getenv('CATALOG_COMPANY_GROUPS')=='1'))
             if not out['makerReading'] and out['maker'] in readings:
                 out['makerReading'] = safe_company(readings[out['maker']])
+        if ident in created:
+            out['registeredAt']=created[ident]
+        elif ident in previous and 'registeredAt' in previous[ident]:
+            out['registeredAt']=previous[ident]['registeredAt']
         new.append(out)
     return new
 def candidate_digest(rows):
