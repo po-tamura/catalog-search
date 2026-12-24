@@ -48,6 +48,6 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as exc:
-        allowed = {"Invalid sync settings", "Tracked checkout changes detected", "Manual review required", "Browser validation failed", "Incomplete browser coverage"}
+        allowed = {"Unsafe public text", "Unsafe company search text", "Flagged public candidate", "PDF link mismatch", "Missing known rows; no write", "Duplicate ID", "Invalid status", "Invalid size", "Invalid approval", "Missing linked company", "Incomplete company relation", "Verified title changed; review required", "Invalid sync settings", "Tracked checkout changes detected", "Manual review required", "Browser validation failed", "Incomplete browser coverage"}
         reason = str(exc) if str(exc) in allowed else type(exc).__name__
         raise SystemExit("Delivery preparation failed: " + reason + "; do not commit or deploy") from None
