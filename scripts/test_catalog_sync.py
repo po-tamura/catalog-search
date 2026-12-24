@@ -29,6 +29,26 @@ class SyncTests(unittest.TestCase):
         self.approval('公開可')
         self.p['カタログ名']['title']=[{'plain_text':'Renamed'}]
         self.assertEqual(build(self.old,self.pages,self.legacy)[0]['title'],'Renamed')
+    def test_approve_existing_ampersand(self):
+        self.old[0]['title']='Fior & Gentz Catalog'
+        self.old[0]['maker']='Fior & Gentz'
+        self.p['カタログ名']['title']=[{'plain_text':self.old[0]['title']}]
+        self.p['メーカー']['rich_text']=[{'plain_text':self.old[0]['maker']}]
+        self.approval('公開可')
+        result=build(self.old,self.pages,self.legacy)
+        self.assertEqual(result[0]['title'],self.old[0]['title'])
+        self.assertEqual(result[0]['maker'],self.old[0]['maker'])
+    def test_approve_changed_ampersand_rejected(self):
+        self.approval('公開可')
+        self.p['カタログ名']['title']=[{'plain_text':'New & changed'}]
+        with self.assertRaisesRegex(RuntimeError,'Unsafe public text'):
+            build(self.old,self.pages,self.legacy)
+    def test_approve_existing_markup_rejected(self):
+        self.old[0]['title']='<script>'
+        self.p['カタログ名']['title']=[{'plain_text':'<script>'}]
+        self.approval('公開可')
+        with self.assertRaises(RuntimeError):
+            build(self.old,self.pages,self.legacy)
     def test_retire_restore(self):
         self.approval('公開対象外')
         reduced=build(self.old,self.pages,self.legacy)
